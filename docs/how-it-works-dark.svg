@@ -74,5 +74,5 @@
   <path d="M584 476 H640" fill="none" stroke="#9AA0A8" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5" marker-end="url(#n)"/>
   <text x="288" y="466" font-size="12.5" fill="#22A06B" text-anchor="middle" font-weight="600">allow</text>
   <text x="612" y="466" font-size="12.5" fill="#9CA1AB" text-anchor="middle" font-weight="600">no</text>
-  <text x="450" y="568" font-size="12.5" fill="#9CA1AB" text-anchor="middle">Deleting, downloading, installing, sending and paying ask every time, even after “Allow all”.</text>
+  <text x="450" y="568" font-size="12.5" fill="#9CA1AB" text-anchor="middle">In the chat, deleting, downloading, installing, sending and paying ask every time, even after “Allow all”.</text>
 </svg>

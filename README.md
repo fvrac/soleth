@@ -8,8 +8,8 @@ in your apps (after you allow it), take screenshots and read PDFs.
 ## What it does
 
 - **Chat with an AI**: about anything, or about what's on your screen right now.
-- **Uses your apps for you**: opens apps, clicks buttons, fills in forms and types, with your Allow first. Steps that
-  delete, download, install, send or pay always ask, every time.
+- **Uses your apps for you**: opens apps, clicks buttons, fills in forms and types, with your Allow first. In the chat,
+  steps that delete, download, install, send or pay always ask, every time.
 - **Voice**: say "Hey Jarvis" (or click the microphone on Soleth) and say what you want. You can change your mind
   while it's working.
 - **Spaces**: talk to your Claude Code projects.
@@ -25,8 +25,10 @@ in your apps (after you allow it), take screenshots and read PDFs.
 </picture>
 
 - **Your voice** is turned into text on your PC. Only the text goes to the AI you picked.
-- **The AI** never touches your PC directly. Every action goes through Soleth, and Soleth asks you first. Some steps
-  (deleting, downloading, installing, sending, paying) ask every single time, even if you said "Allow all".
+- **The AI** never touches your PC directly. Every action goes through Soleth, and Soleth asks you first. In the chat,
+  some steps (deleting, downloading, installing, sending, paying) ask every single time, even if you said "Allow all".
+- **Spaces** are for bigger jobs with Claude Code: there Claude decides most steps itself and only asks about some,
+  and nothing is marked as "always ask". Use a Space for work you're happy to let Claude get on with.
 - **Your data** (settings, chats, screenshots, models) stays in `%APPDATA%\Soleth` on your PC.
 
 ## Install
@@ -55,7 +57,7 @@ Claude Code is Anthropic's app for Claude. Soleth uses it so Claude can answer w
 
 1. **Have a paid Claude plan** (Pro or Max) at [claude.ai](https://claude.ai).
 2. **Install Git for Windows** from [git-scm.com](https://git-scm.com/download/win) (the default options are fine).
-   Claude Code works better with it, and Soleth uses it to check every command Claude wants to run in a Space.
+   Claude Code works better with it.
 3. **Install Claude Code.** Press Start, type `PowerShell`, open it, paste this line and press Enter:
 
    ```powershell
@@ -87,6 +89,10 @@ react, **click the microphone button on Soleth** and just talk: no phrase needed
 - say the phrase clearly, as one phrase, with a short pause after it;
 - turn the microphone up in Windows (Settings → System → Sound → your microphone → Input volume);
 - try **How easily it wakes → More often** in Settings → Voice, or pick your own phrase there.
+
+To **type by voice** in the chat or in a Space, click the mic next to Send and talk: your words appear grey, click
+the mic again to stop (then send or change the text), or say the send word ("abracadabra", changeable in Settings →
+Voice) to send straight away.
 
 While Soleth is working you can just keep talking: a new request updates the task it's doing, and "stop" stops it.
 

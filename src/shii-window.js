@@ -405,6 +405,12 @@ const projects = mountProjects({
   think, markScroll: (el) => markScroll(el), settings: () => settings, focusOut: () => close(),
   visible: (key) => !bubble.hidden && tab === "projects" && projects.current() === key && projects.mode() === "log",
   openTab: () => open({ tab: "projects" }),
+  // the space's mic types like the chat's: same send word, same voice pack (functions below, called later)
+  voice: {
+    sendWord: () => { try { return sendWord(); } catch { return ""; } },
+    sendWordAt: (t) => sendWordAt(t), stripSendWord: (t) => stripSendWord(t), size: (v) => VOICE_SIZE[v] || "",
+    pauseWake: (on) => { try { if (spaceTyping === on) return; spaceTyping = on; listener?.pause(voiceState !== "off" || on); } catch {} },
+  },
   note: (text) => showNote({ text, ms: 7000 }),
   notify: (text, onOpen) => { orb.flash(); setExpr("happy", 3000); showNote({ text, ms: 30000, buttons: [{ label: "Later", onClick: () => {} }, { label: "Open", primary: true, onClick: onOpen }] }); },
 });
@@ -412,7 +418,7 @@ const projects = mountProjects({
 const keepBtn = h("button", { class: "shii-tag shii-tag-x", title: "Keep as space: carry on with this in a space of its own", "aria-label": "Keep as space", html: icon("layers", 12), hidden: true, onClick: () => keepAsSpace() });
 const tagsRow = h("div", { class: "shii-tags" }, tabsEl, modelSel, modelWrap, newChatBtn, keepBtn, remQuick, projects.tags, h("span", { class: "grow" }), closeBtn);
 // Voice typing: the mic button sits next to Send. What you say appears grey while you talk.
-let dict = null, voiceBase = "", voiceState = "off", convo = false, voiceDone = null, followChat = true; // off | starting | on | finishing
+let dict = null, voiceBase = "", voiceState = "off", convo = false, voiceDone = null, followChat = true, spaceTyping = false; // off | starting | on | finishing
 const ghost = h("div", { class: "shii-ghost", "aria-hidden": "true" });
 const inputWrap = h("div", { class: "shii-inputwrap" }, input, ghost);
 const micBtn = h("button", { class: "shii-rb shii-mic", "aria-label": "Talk", html: icon("mic", 15), onClick: () => micClick() });
@@ -2502,7 +2508,7 @@ function paintMic() {
   bubble.classList.toggle("listening", on || voiceState === "starting");
   const word = sendWord();
   input.placeholder = voiceState === "starting" ? "Getting ready…" : on ? (word ? `Listening… say “${word}” to send` : "Listening…") : convo ? "Soleth is answering…" : hearing ? "Listening…" : "Ask Soleth…";
-  listener?.pause(voiceState !== "off"); // the chat's own mic is typing: the wake phrase rests meanwhile
+  listener?.pause(voiceState !== "off" || spaceTyping); // a mic is typing (here or in a space): the wake phrase rests meanwhile
 }
 function showVoiceText(text) {
   input.value = voiceBase + text;

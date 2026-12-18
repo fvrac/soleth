@@ -11,11 +11,6 @@
 //   {"type":"copied"}
 // Input (stdin), one command per line: "now" (report the window in front again), "copy" (press Ctrl+C once
 // the shortcut's keys are released). The helper exits when Soleth closes its stdin (so it never outlives Soleth).
-//
-// Also, as "glance-helper.exe hook RULES-FILE": Claude Code's PreToolUse hook in Spaces. It reads the step Claude Code
-// is about to run (JSON on stdin) and, when the command matches one of Soleth's red rules (written by Soleth into
-// RULES-FILE, one "flags<TAB>pattern<TAB>why" per line), tells Claude Code to ask the user first, even in auto mode.
-// If it can't check (no rules, unreadable input), it asks too.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -485,40 +480,8 @@ static class GlanceHelper {
     Send(sb.Append("]}").ToString());
   }
 
-  static int RunHook(string rulesFile) {
-    var ser = new System.Web.Script.Serialization.JavaScriptSerializer();
-    ser.MaxJsonLength = int.MaxValue;
-    Func<string, int> ask = (why) => {
-      var o = new Dictionary<string, object> { { "hookSpecificOutput", new Dictionary<string, object> {
-        { "hookEventName", "PreToolUse" }, { "permissionDecision", "ask" }, { "permissionDecisionReason", "Soleth always asks before this: " + why } } } };
-      Console.Out.Write(ser.Serialize(o)); Console.Out.Flush();
-      return 0;
-    };
-    string cmd;
-    try {
-      var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)).ReadToEnd();
-      var j = ser.Deserialize<Dictionary<string, object>>(input);
-      object ti, c;
-      var d = j != null && j.TryGetValue("tool_input", out ti) ? ti as Dictionary<string, object> : null;
-      cmd = d != null && d.TryGetValue("command", out c) && c != null ? c.ToString() : "";
-    } catch { return ask("it couldn't read the step"); }
-    if (cmd.Length == 0) return 0;
-    string[] lines;
-    try { lines = File.ReadAllLines(rulesFile, Encoding.UTF8); } catch { return ask("its rules are missing"); }
-    if (lines.Length == 0) return ask("its rules are missing");
-    foreach (var line in lines) {
-      var p = line.Split('\t');
-      if (p.Length < 3) continue;
-      try {
-        if (Regex.IsMatch(cmd, p[1], p[0].Contains("i") ? RegexOptions.IgnoreCase : RegexOptions.None, TimeSpan.FromSeconds(1))) return ask(p[2]);
-      } catch { return ask("it couldn't check the command"); }
-    }
-    return 0;
-  }
-
   [STAThread]
   static void Main(string[] args) {
-    if (args.Length >= 2 && args[0] == "hook") { Environment.Exit(RunHook(args[1])); return; }
     // Real pixels everywhere (window frames, the foreground window), also on scaled displays.
     try { if (!SetProcessDpiAwarenessContext((IntPtr)(-4))) SetProcessDPIAware(); } catch { try { SetProcessDPIAware(); } catch { } }
     Console.OutputEncoding = new UTF8Encoding(false);

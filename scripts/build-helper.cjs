@@ -17,5 +17,5 @@ fs.mkdirSync(path.dirname(out), { recursive: true });
 // UI Automation (the screen as a list of buttons and fields) comes with Windows' .NET Framework, in its WPF folder
 const wpf = path.join(path.dirname(csc), "WPF");
 const refs = ["UIAutomationClient.dll", "UIAutomationTypes.dll", "WindowsBase.dll"].map((d) => "/r:" + path.join(wpf, d));
-execFileSync(csc, ["/nologo", "/optimize+", "/target:exe", "/platform:anycpu", "/r:System.Drawing.dll", "/r:System.Web.Extensions.dll", ...refs, "/out:" + out, src], { stdio: "inherit" });
+execFileSync(csc, ["/nologo", "/optimize+", "/target:exe", "/platform:anycpu", "/r:System.Drawing.dll", ...refs, "/out:" + out, src], { stdio: "inherit" });
 console.log("Built electron/bin/glance-helper.exe (" + Math.round(fs.statSync(out).size / 1024) + " KB)");

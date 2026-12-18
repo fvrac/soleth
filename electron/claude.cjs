@@ -377,4 +377,4 @@ function askersFor() {
 }
 function registerAsk(rid, fn) { asks.set(rid, (ok) => { asks.delete(rid); fn(ok); }); }
 function stopAll() { for (const stop of [...jobs.values()]) { try { stop(); } catch {} } }
-module.exports = { askersFor, stopAll, registerAsk, allowAllOn, register, MODELS, status, endSession, findExe, cleanEnv: env, describe, riskOf, DANGER };
+module.exports = { askersFor, stopAll, registerAsk, allowAllOn, register, MODELS, status, endSession, findExe, cleanEnv: env, describe, riskOf };

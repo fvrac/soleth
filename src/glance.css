@@ -1572,3 +1572,7 @@ html.embedded .titlebar { display: none; }
 @keyframes shii-heard-spin { to { transform: rotate(360deg); } }
 [data-shii-look="forest"] .shii-heard { border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .shii-talk.on::after, .shii-heard-dot { animation: none !important; } }
+/* a space's message box: the grey voice text lines up with the box's own padding */
+.pj-compose .shii-inputwrap { align-self: stretch; }
+.pj-compose .shii-ghost { padding-left: 2px; }
+.pj-voice-card { margin: 0 4px 8px; }

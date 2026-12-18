@@ -47,14 +47,15 @@ repository's releases to the app (it then says "No public release to check yet")
   (`electron/glance-mcp.cjs`) over a named pipe with a random name; every request must carry a random secret that
   only lives for one run of Soleth. Screen use and "about you" always need the user's Allow first.
 - `electron/hands.cjs`: the screen. Never inside Soleth itself, password managers or banking pages; mail's send
-  shortcuts are refused. Buttons that send, delete, pay, post, install and the like, risky keys (Delete, Alt+F4…),
-  and Enter in a terminal or the Run box always ask, every time, with the mouse on the button. Opening program
+  shortcuts are refused. In the chat, buttons that send, delete, pay, post, install and the like, risky keys
+  (Delete, Alt+F4…), and Enter in a terminal or the Run box always ask, every time, with the mouse on the button
+  (in a Space they just go ahead, see below). Opening program
   files, scripts and download links is refused. Every step is logged to `%APPDATA%\Soleth\screen-log.txt`.
-- `electron/claude.cjs` (`riskOf`): Claude Code's commands. Red steps (delete, download, run a program, install,
-  registry, system settings…) always ask, even after "Allow all in this chat" or "Always in this space".
-  Spaces run Claude Code in auto mode, so there a PreToolUse hook (`projects.cjs` `redHook()`, the helper's `hook`
-  mode) checks every PowerShell / Bash command against the same rules and makes Claude Code ask. If the hook can't
-  check something, it asks.
+- `electron/claude.cjs` (`riskOf`): Claude Code's commands in the chat. Red steps (delete, download, run a program,
+  install, registry, system settings…) always ask, even after "Allow all in this chat".
+- Spaces (`projects.cjs`) run Claude Code in its auto mode and have no red steps, by the user's choice: Claude Code
+  decides most steps itself; what it asks about shows as a normal card (`spaceRisk`), which "Always in this space"
+  can cover, and Soleth's own risky screen steps go ahead there without a card.
 - Only Soleth's chat window may start the AI, answer Allow cards, run a Space or act on the screen (`fromChat` in
   `claude.cjs`, `claudeapi.cjs`, `projects.cjs`; `screen:basic` in `main.cjs`).
 - `electron/folio.cjs`: the PDF reader only writes to files and folders picked in its Save / Open / folder dialogs,

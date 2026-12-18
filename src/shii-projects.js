@@ -9,6 +9,7 @@ import { icon } from "./icons.js";
 import { markdown } from "./markdown.js";
 import CLAUDE_LIST from "../electron/claude-models.json";
 import { runSpaceAI } from "./space-ai.js";
+import { Dictation, voiceVariant, voiceLoad } from "./voice.js";
 
 const LS = {
   get(k, d) { try { const v = localStorage.getItem("shii:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -85,10 +86,16 @@ export function mountProjects(ctx) {
     eyeBtn.innerHTML = icon(eyeOn ? "eye" : "eyeOff", 15);
   }
   paintEye();
-  const bar = h("div", { class: "shii-bar pj-bar" }, plusBtn, eyeBtn, h("div", { class: "pj-compose" }, chips, input), sendBtn);
+  // voice typing, the same as the chat's mic: click and talk (the words show grey), click again to stop
+  const ghost = h("div", { class: "shii-ghost", "aria-hidden": "true" });
+  const inputWrap = h("div", { class: "shii-inputwrap" }, input, ghost);
+  const micBtn = h("button", { class: "shii-rb shii-mic", "aria-label": "Talk", html: icon("mic", 15), onClick: () => toggleMic() });
+  micBtn.addEventListener("mousedown", (e) => e.preventDefault()); // keep the typing focus in the box, so Enter sends
+  const voiceCard = h("div", { class: "shii-msg her shii-voice-card pj-voice-card", hidden: true });
+  const bar = h("div", { class: "shii-bar pj-bar" }, plusBtn, eyeBtn, h("div", { class: "pj-compose" }, chips, inputWrap), micBtn, sendBtn);
   const plusMenu = h("div", { class: "shii-menu pj-menu", hidden: true });
   const slashMenu = h("div", { class: "shii-menu pj-menu pj-slash", role: "listbox", hidden: true });
-  const barWrap = h("div", { class: "pj-barwrap", hidden: true }, plusMenu, slashMenu, bar);
+  const barWrap = h("div", { class: "pj-barwrap", hidden: true }, voiceCard, plusMenu, slashMenu, bar);
   const tags = h("span", { hidden: true }); // (everything lives in the tab itself)
   const autosize = () => { input.style.height = "auto"; input.style.height = Math.min(140, input.scrollHeight) + "px"; };
   input.addEventListener("input", () => { autosize(); paintSlash(); paintSend(); });
@@ -184,6 +191,102 @@ export function mountProjects(ctx) {
     sendBtn.classList.toggle("stop", stop);
     sendBtn.setAttribute("aria-label", stop ? "Stop" : "Send");
   }
+  /* ---------- voice typing ---------- */
+  let dict = null, voiceState = "off", voiceBase = "", voiceDone = null; // off | starting | on | finishing
+  function paintMic() {
+    const on = voiceState === "on", p = current ? proj(current) : null, word = ctx.voice.sendWord();
+    micBtn.classList.toggle("on", on);
+    micBtn.classList.toggle("wait", voiceState === "starting" || voiceState === "finishing");
+    micBtn.title = on ? "Stop listening" : "Click to talk";
+    micBtn.setAttribute("aria-label", on ? "Stop listening" : "Talk");
+    input.placeholder = voiceState === "starting" ? "Getting ready…" : on ? (word ? `Listening… say “${word}” to send` : "Listening…")
+      : p && mode === "log" ? `Message ${p.name}` : "Pick a space";
+    ctx.voice.pauseWake(voiceState !== "off"); // the wake phrase rests while you type by voice
+  }
+  function setGhosting(on) { inputWrap.classList.toggle("ghosting", on); input.readOnly = on; if (!on) ghost.replaceChildren(); }
+  function showVoiceText(text) {
+    input.value = voiceBase + text;
+    ghost.replaceChildren(h("span", { class: "base" }, voiceBase), h("span", {}, text));
+    autosize(); input.scrollTop = input.scrollHeight; ghost.scrollTop = input.scrollTop;
+  }
+  function toggleMic() { if (voiceState === "on") return finishMic(); if (voiceState === "off") return startMic(); }
+  async function startMic() {
+    if (voiceState !== "off") return;
+    let variant;
+    try { variant = await voiceVariant(); } catch (e) { return voiceProblem("Voice typing couldn't start: " + e.message); }
+    const st = await window.api.voice.status();
+    if (!st[variant]) return offerVoiceDownload(variant);
+    voiceCard.hidden = true;
+    voiceState = "starting"; paintMic();
+    voiceBase = input.value.trim() ? input.value.trim() + " " : "";
+    setGhosting(true); showVoiceText(""); input.focus();
+    const d = new Dictation({
+      onText: (t) => { if (dict !== d) return; showVoiceText(t); if (voiceState === "on" && ctx.voice.sendWordAt(t) >= 0) voiceSend(t); },
+      onError: (e) => console.warn("voice", e),
+    });
+    dict = d;
+    try { await Promise.all([d.start(), voiceLoad()]); }
+    catch (e) {
+      d.cancel();
+      if (dict === d) { dict = null; voiceState = "off"; setGhosting(false); input.value = voiceBase.trim(); autosize(); paintMic(); }
+      return voiceProblem(e.name === "NotAllowedError" || e.name === "NotFoundError" ? "I can't hear you: no microphone was found, or Windows blocks it for apps (Settings → Privacy → Microphone)." : "Voice typing couldn't start: " + e.message);
+    }
+    if (dict !== d) return; // stopped while getting ready
+    voiceState = "on"; paintMic();
+  }
+  // stops the mic; the finished text replaces the grey one (and stays in the box to send or change)
+  function finishMic() {
+    if (voiceDone) return voiceDone;
+    const d = dict;
+    if (!d) return Promise.resolve();
+    if (voiceState === "starting") { cancelMic(); return Promise.resolve(); }
+    voiceState = "finishing"; paintMic();
+    voiceDone = (async () => {
+      const text = await d.stop();
+      if (dict !== d) return;
+      dict = null; setGhosting(false);
+      input.value = ctx.voice.stripSendWord((voiceBase + text).trim()); autosize(); paintSend();
+      voiceState = "off"; paintMic();
+      input.focus(); input.setSelectionRange(input.value.length, input.value.length);
+    })().finally(() => { voiceDone = null; });
+    return voiceDone;
+  }
+  // you said the send word: same as pressing Enter
+  function voiceSend(heard) {
+    const d = dict;
+    if (!d || voiceState !== "on") return;
+    dict = null; d.cancel(); setGhosting(false);
+    input.value = ctx.voice.stripSendWord((voiceBase + heard).trim()); autosize();
+    voiceState = "off"; paintMic();
+    if (input.value.trim()) submit(); else paintSend();
+  }
+  function cancelMic() {
+    const d = dict;
+    dict = null; d?.cancel(); setGhosting(false);
+    input.value = voiceBase.trim(); autosize();
+    voiceState = "off"; paintMic();
+  }
+  function voiceProblem(text) {
+    voiceCard.replaceChildren(text, h("div", { class: "shii-quick" }, h("button", { class: "shii-pill", onClick: () => { voiceCard.hidden = true; } }, "OK")));
+    voiceCard.hidden = false;
+  }
+  // first use: the voice pack downloads once (the same one the chat uses), then everything runs on this PC
+  function offerVoiceDownload(variant) {
+    const status = h("div", { class: "shii-sub" });
+    const btn = h("button", { class: "shii-pill", onClick: async () => {
+      btn.disabled = true; btn.textContent = "Downloading…";
+      const off = window.api.voice.onProgress((p) => { const dl = p.downloading; if (dl?.total) status.textContent = Math.floor((dl.done / dl.total) * 100) + "% of " + Math.round(dl.total / 1e6) + " MB"; });
+      const r = await window.api.voice.download(variant);
+      off();
+      if (r.ok) { voiceCard.hidden = true; startMic(); }
+      else { btn.disabled = false; btn.textContent = "Try again"; status.textContent = r.error === "cancelled" ? "Download stopped." : "Download failed: " + r.error; }
+    } }, "Download");
+    voiceCard.replaceChildren(
+      "To understand what you say, I need a voice pack (English, " + ctx.voice.size(variant) + "). It downloads once; after that nothing you say leaves your PC, and the mic is only on while you talk.",
+      status, h("div", { class: "shii-quick" }, btn, h("button", { class: "shii-pill", onClick: () => { window.api.voice.cancel(); voiceCard.hidden = true; } }, "Not now")));
+    voiceCard.hidden = false;
+  }
+
   function paint() {
     const p = current ? proj(current) : null;
     const v = mode + "|" + current;
@@ -192,7 +295,7 @@ export function mountProjects(ctx) {
     if (!p && (mode === "log" || mode === "chats")) mode = "list";
     head.hidden = !(p && (mode === "log" || mode === "chats"));
     if (!head.hidden) paintHead(p);
-    input.placeholder = p && mode === "log" ? `Message ${p.name}` : "Pick a space";
+    paintMic();
     paintSend();
     if (mode === "list" || mode === "all") list.replaceChildren(pickerCard());
     else if (mode === "new") list.replaceChildren(newCard());
@@ -469,6 +572,7 @@ export function mountProjects(ctx) {
 
   /* ---------- talking ---------- */
   function submit() {
+    if (dict || voiceDone) { finishMic().then(() => submit()); return; } // Enter or Send while the mic is on: stop it, then send what you said
     const text = input.value.trim();
     if (!text && !attachments.length) return;
     input.value = ""; autosize(); slashMenu.hidden = plusMenu.hidden = true;
@@ -671,7 +775,8 @@ export function mountProjects(ctx) {
 
   return {
     view, bar: barWrap, tags,
-    show(on) { view.hidden = barWrap.hidden = !on; if (on) { refresh(); setTimeout(() => input.focus(), 30); } else { plusMenu.hidden = slashMenu.hidden = true; } },
+    show(on) { view.hidden = barWrap.hidden = !on; if (on) { refresh(); setTimeout(() => input.focus(), 30); } else { plusMenu.hidden = slashMenu.hidden = true; voiceCard.hidden = true; finishMic(); } },
+    voice: { toggle: () => toggleMic(), state: () => voiceState, text: () => input.value, grey: () => inputWrap.classList.contains("ghosting") }, // (tests)
     current: () => current, mode: () => mode,
     addFiles(list) { // dropped or pasted files; false when no project is open
       const p = current && proj(current);

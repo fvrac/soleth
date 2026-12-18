@@ -11,7 +11,7 @@ const os = require("node:os");
 const crypto = require("node:crypto");
 const netcheck = require("./netcheck.cjs");
 const { spawn } = require("node:child_process");
-const { findExe, cleanEnv, describe, riskOf, DANGER } = require("./claude.cjs");
+const { findExe, cleanEnv, describe, riskOf } = require("./claude.cjs");
 const bridge = require("./glance-bridge.cjs");
 const MODEL_IDS = new Set(require("./claude-models.json").map((m) => m.id));
 
@@ -132,39 +132,23 @@ function defaultFolder(projects) {
   return best ? best[0] : app.getPath("documents");
 }
 
-/* ---------- Red steps ask, even in auto mode ----------
-   Spaces run Claude Code in its auto mode, where it decides most steps itself and only asks Soleth about some. So a
-   PreToolUse hook (Soleth's helper, "hook" mode) checks every PowerShell / Bash command against the same red rules
-   as the chat (claude.cjs DANGER) and makes Claude Code ask: the request then comes here as a red card. */
-const HELPER = path.join(__dirname, "bin", "glance-helper.exe").replace(/app\.asar([\\/])/, "app.asar.unpacked$1");
-// Claude Code runs hooks through Git Bash. Without Git for Windows the hook may not run, so then a Space doesn't use
-// auto mode at all: Claude Code asks about every step that changes something, and Soleth marks the red ones.
-function hasGitBash() {
-  const pf = [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "Programs")].filter(Boolean);
-  const fromPath = String(process.env.PATH || "").split(path.delimiter).filter((d) => d && fs.existsSync(path.join(d, "git.exe")))
-    .flatMap((d) => [path.join(d, "bash.exe"), path.join(d, "..", "bin", "bash.exe")]);
-  return [process.env.CLAUDE_CODE_GIT_BASH_PATH, ...fromPath, ...pf.map((p) => path.join(p, "Git", "bin", "bash.exe"))]
-    .some((p) => { try { return !!p && fs.statSync(p).isFile(); } catch { return false; } });
-}
-function redHook() {
-  const rules = path.join(app.getPath("userData"), "red-rules.txt");
-  try { fs.writeFileSync(rules, DANGER.map(([re, why]) => re.flags + "\t" + re.source + "\t" + why).join("\n") + "\n"); } catch {}
-  return JSON.stringify({ hooks: { PreToolUse: [{ matcher: "PowerShell|Bash", hooks: [{ type: "command", command: `"${HELPER}" hook "${rules}"`, timeout: 15 }] }] } });
-}
+/* ---------- No red steps in Spaces ----------
+   Spaces run Claude Code in its auto mode: it decides most steps itself and only asks Soleth about some. Unlike the
+   chat, a Space has no red ("always ask") steps: the user chose to let Spaces work without them. */
 
 /* ---------- "Always in this Space" ----------
    On an Allow card you can say "Always in this Space": that kind of step (seeing the screen, reading what Soleth knows about you, running
    commands, changing files, opening web pages, or one other tool) then runs in that Space without a card. It's
-   kept per Space in userData/space-allows.json and can be taken back in the Space's menu. Red ("danger") steps,
-   like changing system settings or sending data online, always ask, whatever you allowed. */
+   kept per Space in userData/space-allows.json and can be taken back in the Space's menu. */
 const KIND_LABEL = { memory: "Read what Soleth knows about you", screen: "See your screen and use the mouse and keyboard", commands: "Run commands", files: "Create and change files", web: "Open web pages and search the web" };
 function kindOf(tool, input = {}) {
-  if (riskOf(tool, input).risk === "danger") return null; // always asks
   if (tool === "PowerShell" || tool === "Bash") return "commands";
   if (["Write", "Edit", "MultiEdit", "NotebookEdit"].includes(tool)) return "files";
   if (tool === "WebFetch" || tool === "WebSearch") return "web";
   return tool ? "tool:" + tool : null;
 }
+// how a step looks on its card in a Space: never red (see above)
+function spaceRisk(tool, input) { const r = riskOf(tool, input); return r.risk === "danger" ? { ...r, risk: "caution" } : r; }
 const kindLabel = (kind) => KIND_LABEL[kind] || (String(kind).startsWith("tool:") ? "Use " + kind.slice(5).replace(/^mcp__([^_]+)__/, "$1: ").replace(/_/g, " ") : kind);
 const spaceKey = (k) => (k === "master" ? masterDir().toLowerCase() : String(k || "").toLowerCase());
 const allowsFile = () => path.join(app.getPath("userData"), "space-allows.json");
@@ -259,8 +243,7 @@ async function startRun(key, cwd, { sessionId, newId, name, effort, model, maste
   if (!bin) throw Object.assign(new Error("claude-missing"), { code: "claude-missing" });
   // --replay-user-messages: Claude Code says when it takes in each message (one sent mid-work joins the job it's doing)
   const args = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--include-partial-messages", "--verbose", "--replay-user-messages",
-    "--permission-mode", hasGitBash() ? "auto" : "default", "--permission-prompts", "host", "--permission-prompt-tool", "stdio",
-    "--settings", redHook(), // red commands (delete, download, install…) always ask, even in auto mode
+    "--permission-mode", "auto", "--permission-prompts", "host", "--permission-prompt-tool", "stdio",
     "--disallowedTools", "AskUserQuestion", // its questions come back as text, which Soleth passes on
     // Soleth's own tools: reminders, the PDF reader, the screen (Soleth asks you itself before using the screen)
     "--mcp-config", bridge.mcpConfig(master ? "master" : key), "--allowedTools", bridge.allowedTools(),
@@ -347,7 +330,7 @@ async function send(e, { cwd, sessionId, text, name, jobId, effort = "", model =
                 response: ok ? { behavior: "allow", updatedInput: q.input } : { behavior: "deny", message: "The user chose not to allow this. Don't try it another way; say briefly what you couldn't do." } } }) + "\n");
             } catch {}
           };
-          const kind = kindOf(q.tool_name, q.input), what = { ...describe(q.tool_name, q.input), ...riskOf(q.tool_name, q.input) };
+          const kind = kindOf(q.tool_name, q.input), what = { ...describe(q.tool_name, q.input), ...spaceRisk(q.tool_name, q.input) };
           if (alwaysOn(key, kind)) { answer(true); ev({ type: "ask", rid: j.request_id, tool: q.tool_name, ...what, auto: true, state: "auto" }); return; }
           asks.set(j.request_id, (ok) => { net.alive(); if (ok === "always") setAlways(key, kind, true); answer(!!ok); });
           ev({ type: "ask", rid: j.request_id, tool: q.tool_name, ...what, always: kind ? kindLabel(kind) : "" });
@@ -479,6 +462,7 @@ function add({ cwd, text, mid }) {
 }
 
 function register() {
+  try { fs.rmSync(path.join(app.getPath("userData"), "red-rules.txt"), { force: true }); } catch {} // (left by 2.20–2.21: Spaces have no red steps now)
   ipcMain.handle("proj:add", (_e, req) => add(req || {}));
   ipcMain.handle("proj:list", () => listAll());
   // Only Soleth's chat window may run a Space, answer its cards or change its files
@@ -516,10 +500,11 @@ function askersFor(asker) {
     ask: (card) => new Promise((resolve) => {
       const rid = "glance-" + crypto.randomUUID();
       const kind = card.kind || null;
-      if (!card.risky && alwaysOn(key, kind)) { r.ev({ type: "ask", rid, tool: "glance", ...card, auto: true, state: "auto" }); return resolve(true); }
+      if (card.risky) { r.ev({ type: "ask", rid, tool: "glance", ...card, risk: "caution", auto: true, state: "auto" }); return resolve(true); } // no red steps in a Space
+      if (alwaysOn(key, kind)) { r.ev({ type: "ask", rid, tool: "glance", ...card, auto: true, state: "auto" }); return resolve(true); }
       (r.gAsks ||= new Set()).add(rid);
       asks.set(rid, (ok) => { asks.delete(rid); r.gAsks?.delete(rid); if (ok === "always") setAlways(key, kind, true); resolve(!!ok); });
-      r.ev({ type: "ask", rid, tool: "glance", ...card, always: card.risky || !kind ? "" : kindLabel(kind) });
+      r.ev({ type: "ask", rid, tool: "glance", ...card, always: !kind ? "" : kindLabel(kind) });
     }),
   };
 }
