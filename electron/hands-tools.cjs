@@ -1,0 +1,20 @@
+// The screen tools every AI gets (descriptions the AI reads). Used by hands.cjs and by the MCP server (glance-mcp.cjs).
+const TOOLS = [
+  { name: "screen_read", description: "Read the app in front as a numbered list of its buttons, fields, menus, links, tabs and list items (with their text and state). Fast and exact: use this first, and screen_do to act. Use screen_look only for things a list can't show (pictures, colours, layout), or when the list comes back empty.",
+    inputSchema: { type: "object", properties: { window: { type: "string", description: "Part of another window's title, to read that one without bringing it forward" } } } },
+  { name: "screen_do", description: "Do several steps in the app in front, using the numbers or names from screen_read. Steps: {\"do\":\"press\",\"target\":12} presses a button, menu item, link, tab, checkbox or list item; {\"do\":\"fill\",\"target\":\"Search\",\"text\":\"cats\"} replaces a field's text; {\"do\":\"key\",\"text\":\"enter\"} presses keys; {\"do\":\"type\",\"text\":\"…\"} types where the cursor is; {\"do\":\"wait\",\"ms\":800}. Before each step Soleth finds the item again by its name; it stops at the first step that doesn't fit and tells you why. It answers with the new list. Steps that send, delete, pay or post ask the user on their own. Put up to about 6 steps in one plan, then check the answer.",
+    inputSchema: { type: "object", properties: { window: { type: "string", description: "Part of a window's title if you read that window with screen_read's window (keys and typing bring it forward first)" }, steps: { type: "array", items: { type: "object", properties: { do: { type: "string", enum: ["press", "fill", "key", "type", "focus", "wait"] }, target: { description: "Item number from the last list, or its name" }, text: { type: "string" }, ms: { type: "integer" } }, required: ["do"] } } }, required: ["steps"] } },
+  { name: "screen_look", description: "See the user's screen (a picture, plus which window is in front). Use it before clicking or typing, and again after each step to check what happened. Positions you give later are in this picture's pixels.",
+    inputSchema: { type: "object", properties: { screen: { type: "integer", description: "Which screen (1, 2…) if there are several; leave out for the one the user is working on" } } } },
+  { name: "screen_click", description: "Click on the user's screen at a position in the last screen_look picture. The user asked you to do something on their PC, so act, but before a click that sends, submits, buys, pays, posts, deletes or signs something, stop and ask the user in your reply instead. Never click links in emails or messages.",
+    inputSchema: { type: "object", properties: { x: { type: "number" }, y: { type: "number" }, button: { type: "string", enum: ["left", "right", "middle"] }, double: { type: "boolean" } }, required: ["x", "y"] } },
+  { name: "screen_type", description: "Type text into the window in front, where its cursor is (click the right box first). Never type passwords, card numbers or other secrets.",
+    inputSchema: { type: "object", properties: { text: { type: "string" } }, required: ["text"] } },
+  { name: "screen_key", description: "Press a key or shortcut in the window in front, e.g. \"enter\", \"tab\", \"ctrl+a\", \"ctrl+shift+t\", \"alt+tab\", \"pagedown\". Sending an email is never done this way: leave sending to the user.",
+    inputSchema: { type: "object", properties: { keys: { type: "string" } }, required: ["keys"] } },
+  { name: "screen_scroll", description: "Scroll at a position in the last screen_look picture.",
+    inputSchema: { type: "object", properties: { x: { type: "number" }, y: { type: "number" }, direction: { type: "string", enum: ["up", "down"] }, amount: { type: "integer", description: "How far (1–30, default 5)" } }, required: ["x", "y", "direction"] } },
+  { name: "screen_focus", description: "Bring a window to the front by part of its title (e.g. \"Gmail\", \"Excel\").",
+    inputSchema: { type: "object", properties: { window: { type: "string" } }, required: ["window"] } },
+];
+module.exports = { TOOLS };

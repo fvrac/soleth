@@ -1,0 +1,28 @@
+# Installed packages and build output (made by `npm install` / `npm run build` / `npm run dist`)
+node_modules/
+dist/
+release/
+release-*/
+
+# Copied from node_modules at build time (scripts/copy-assets.cjs)
+public/pdfjs/
+public/ocr/
+
+# Made at build time
+electron/bin/
+build/THIRD_PARTY_NOTICES.txt
+
+# llama.cpp's Windows programs (the built-in AI), downloaded separately: see DEVELOPING.md
+vendor/llama/*
+!vendor/llama/LICENSE-*
+
+# Local files that never belong in the repo
+*.log
+.env
+.env.*
+*.bak
+*.tmp
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
