@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="590" viewBox="0 0 900 590" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, 'Helvetica Neue', Arial, sans-serif" role="img" aria-label="How Soleth works: you talk to Soleth, it uses the AI you pick, and it asks you before anything happens on your PC">
+  <defs>
+    <filter id="sh" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000" flood-opacity="0.35"/></filter>
+    <radialGradient id="orb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#7BE0B0"/><stop offset="0.55" stop-color="#2FA877"/><stop offset="1" stop-color="#1A6E4E"/></radialGradient>
+    <marker id="a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8 5 L1 8.5 z" fill="#555B66"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8 5 L1 8.5 z" fill="#22A06B"/></marker>
+    <marker id="n" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8 5 L1 8.5 z" fill="#9AA0A8"/></marker>
+    <marker id="m0EA5A4" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8 5 L1 8.5 z" fill="#0EA5A4"/></marker>
+    <marker id="mD97757" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8 5 L1 8.5 z" fill="#D97757"/></marker>
+    <marker id="m8B5CF6" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 L8 5 L1 8.5 z" fill="#8B5CF6"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="899" height="589" rx="22" fill="#15171B" stroke="#272A31"/>
+  <rect x="30" y="40" width="236" height="92" rx="16" fill="#1E2127" stroke="#2F333B" stroke-width="1" filter="url(#sh)"/>
+  <rect x="48" y="65" width="42" height="42" rx="12" fill="#5B6CF0" fill-opacity="0.2"/>
+  <g transform="translate(57 74) scale(1)" fill="none" stroke="#5B6CF0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></g>
+  <text x="106" y="71" font-size="16.5" font-weight="600" fill="#ECEEF1">You</text>
+  <text x="106" y="93" font-size="13.5" fill="#9CA1AB">type, click the mic,</text>
+  <text x="106" y="112" font-size="13.5" fill="#9CA1AB">or say “Hey Jarvis”</text>
+  <rect x="332" y="40" width="236" height="92" rx="16" fill="#1E2127" stroke="#2F333B" stroke-width="1" filter="url(#sh)"/>
+  <circle cx="371" cy="86" r="19" fill="url(#orb)"/><ellipse cx="365" cy="79" rx="6" ry="4" fill="#fff" fill-opacity="0.55"/>
+  <text x="408" y="71" font-size="16.5" font-weight="600" fill="#ECEEF1">Soleth</text>
+  <text x="408" y="93" font-size="13.5" fill="#9CA1AB">the little helper</text>
+  <text x="408" y="112" font-size="13.5" fill="#9CA1AB">on your screen</text>
+  <rect x="634" y="40" width="236" height="92" rx="16" fill="#1E2127" stroke="#E05D8E" stroke-width="1.4" stroke-dasharray="5 5" stroke-opacity="0.7" filter="url(#sh)"/>
+  <rect x="652" y="65" width="42" height="42" rx="12" fill="#E05D8E" fill-opacity="0.2"/>
+  <g transform="translate(661 74) scale(1)" fill="none" stroke="#E05D8E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></g>
+  <text x="710" y="71" font-size="16.5" font-weight="600" fill="#ECEEF1">Your voice</text>
+  <text x="710" y="93" font-size="13.5" fill="#9CA1AB">becomes text right</text>
+  <text x="710" y="112" font-size="13.5" fill="#9CA1AB">here, on your PC</text>
+  <path d="M270 86 H322" fill="none" stroke="#555B66" stroke-width="2" stroke-linecap="round" marker-end="url(#a)"/>
+  <path d="M572 86 H630" stroke="#E05D8E" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>
+  <path d="M450 136 C450 184, 160 180, 160 228" fill="none" stroke="#0EA5A4" stroke-width="2" stroke-linecap="round" marker-end="url(#m0EA5A4)"/>
+  <path d="M450 136 C450 184, 450 180, 450 228" fill="none" stroke="#D97757" stroke-width="2" stroke-linecap="round" marker-end="url(#mD97757)"/>
+  <path d="M450 136 C450 184, 740 180, 740 228" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" marker-end="url(#m8B5CF6)"/>
+  <rect x="395.6" y="173" width="108.80000000000001" height="26" rx="13" fill="#1E2127" stroke="#2F333B"/>
+  <text x="450" y="190.5" font-size="12.5" fill="#9CA1AB" text-anchor="middle">you pick one</text>
+  <rect x="30" y="236" width="260" height="84" rx="16" fill="#1E2127" stroke="#2F333B" stroke-width="1" filter="url(#sh)"/>
+  <rect x="48" y="257" width="42" height="42" rx="12" fill="#0EA5A4" fill-opacity="0.2"/>
+  <g transform="translate(57 266) scale(1)" fill="none" stroke="#0EA5A4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></g>
+  <text x="106" y="272.5" font-size="16.5" font-weight="600" fill="#ECEEF1">AI on this PC</text>
+  <text x="106" y="294.5" font-size="13.5" fill="#9CA1AB">private · free · offline</text>
+  <rect x="320" y="236" width="260" height="84" rx="16" fill="#1E2127" stroke="#2F333B" stroke-width="1" filter="url(#sh)"/>
+  <rect x="338" y="257" width="42" height="42" rx="12" fill="#D97757" fill-opacity="0.2"/>
+  <g transform="translate(347 266) scale(1)" fill="none" stroke="#D97757" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 10l3 2.5-3 2.5M13 15.5h4"/></g>
+  <text x="396" y="272.5" font-size="16.5" font-weight="600" fill="#ECEEF1">Claude with your plan</text>
+  <text x="396" y="294.5" font-size="13.5" fill="#9CA1AB">online · via Claude Code</text>
+  <rect x="610" y="236" width="260" height="84" rx="16" fill="#1E2127" stroke="#2F333B" stroke-width="1" filter="url(#sh)"/>
+  <rect x="628" y="257" width="42" height="42" rx="12" fill="#8B5CF6" fill-opacity="0.2"/>
+  <g transform="translate(637 266) scale(1)" fill="none" stroke="#8B5CF6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="16" r="4"/><path d="M10.9 13.1L20 4M16.5 7.5l2.5 2.5M14 10l2 2"/></g>
+  <text x="686" y="272.5" font-size="16.5" font-weight="600" fill="#ECEEF1">Claude with an API key</text>
+  <text x="686" y="294.5" font-size="13.5" fill="#9CA1AB">online · pay per question</text>
+  <path d="M160 324 C160 370, 450 358, 450 404" fill="none" stroke="#555B66" stroke-width="2" stroke-linecap="round" marker-end="url(#a)"/>
+  <path d="M450 324 C450 370, 450 358, 450 404" fill="none" stroke="#555B66" stroke-width="2" stroke-linecap="round" marker-end="url(#a)"/>
+  <path d="M740 324 C740 370, 450 358, 450 404" fill="none" stroke="#555B66" stroke-width="2" stroke-linecap="round" marker-end="url(#a)"/>
+  <rect x="357.65" y="355" width="184.70000000000002" height="26" rx="13" fill="#1E2127" stroke="#2F333B"/>
+  <text x="450" y="372.5" font-size="12.5" fill="#9CA1AB" text-anchor="middle">wants to act on your PC</text>
+  <rect x="320" y="412" width="260" height="128" rx="16" fill="#1E2127" stroke="#E9A23B" stroke-opacity="0.55" stroke-width="1.4" filter="url(#sh)"/>
+  <rect x="338" y="430" width="42" height="42" rx="12" fill="#E9A23B" fill-opacity="0.2"/><g transform="translate(347 439)" fill="none" stroke="#E9A23B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.4-3.1 7.9-7.5 9.5-4.4-1.6-7.5-5.1-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/></g>
+  <text x="396" y="448" font-size="16.5" font-weight="600" fill="#ECEEF1">Soleth asks you first</text>
+  <text x="396" y="468" font-size="13.5" fill="#9CA1AB">every click, file and command</text>
+  <rect x="396" y="492" width="84" height="30" rx="9" fill="#22A06B"/><text x="438" y="511.5" font-size="13.5" font-weight="600" fill="#fff" text-anchor="middle">Allow</text>
+  <rect x="490" y="492" width="64" height="30" rx="9" fill="none" stroke="#2F333B" stroke-width="1.4"/><text x="522" y="511.5" font-size="13.5" font-weight="600" fill="#9CA1AB" text-anchor="middle">No</text>
+  <rect x="30" y="434" width="220" height="84" rx="16" fill="#1E2127" stroke="#2F333B" stroke-width="1" filter="url(#sh)"/>
+  <rect x="48" y="455" width="42" height="42" rx="12" fill="#22A06B" fill-opacity="0.2"/>
+  <g transform="translate(57 464) scale(1)" fill="none" stroke="#22A06B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M8.5 20.5h7M12 16.5v4"/></g>
+  <text x="106" y="470.5" font-size="16.5" font-weight="600" fill="#ECEEF1">It happens</text>
+  <text x="106" y="492.5" font-size="13.5" fill="#9CA1AB">apps, files, screen</text>
+  <rect x="650" y="434" width="220" height="84" rx="16" fill="#1E2127" stroke="#2F333B" stroke-width="1" filter="url(#sh)"/>
+  <rect x="668" y="455" width="42" height="42" rx="12" fill="#9AA0A8" fill-opacity="0.2"/>
+  <g transform="translate(677 464) scale(1)" fill="none" stroke="#9AA0A8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></g>
+  <text x="726" y="470.5" font-size="16.5" font-weight="600" fill="#ECEEF1">Nothing happens</text>
+  <text x="726" y="492.5" font-size="13.5" fill="#9CA1AB">and it tells you so</text>
+  <path d="M316 476 H260" fill="none" stroke="#22A06B" stroke-width="2" stroke-linecap="round" marker-end="url(#g)"/>
+  <path d="M584 476 H640" fill="none" stroke="#9AA0A8" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5" marker-end="url(#n)"/>
+  <text x="288" y="466" font-size="12.5" fill="#22A06B" text-anchor="middle" font-weight="600">allow</text>
+  <text x="612" y="466" font-size="12.5" fill="#9CA1AB" text-anchor="middle" font-weight="600">no</text>
+  <text x="450" y="568" font-size="12.5" fill="#9CA1AB" text-anchor="middle">Deleting, downloading, installing, sending and paying ask every time, even after “Allow all”.</text>
+</svg>

@@ -19,16 +19,10 @@ in your apps (after you allow it), take screenshots and read PDFs.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    you(["You"]) -- "type, click the mic,<br/>or say “Hey Jarvis”" --> soleth["Soleth<br/>(on your screen)"]
-    soleth -- "you pick one AI" --> local["AI on this PC<br/>private, free, offline"]
-    soleth --> code["Claude<br/>through Claude Code<br/>(your Claude plan)"]
-    soleth --> key["Claude<br/>with an API key"]
-    local & code & key -- "wants to click, type,<br/>open or run something" --> card{{"Allow card<br/>in Soleth"}}
-    card -- "you allow" --> pc["Your PC<br/>apps, files, screen"]
-    card -- "you say no" --> stop(["Nothing happens"])
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
+  <img src="docs/how-it-works-light.svg" alt="How Soleth works: you talk to Soleth, it uses the AI you pick, and it asks you before anything happens on your PC" width="900">
+</picture>
 
 - **Your voice** is turned into text on your PC. Only the text goes to the AI you picked.
 - **The AI** never touches your PC directly. Every action goes through Soleth, and Soleth asks you first. Some steps
