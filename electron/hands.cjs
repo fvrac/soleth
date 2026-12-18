@@ -197,10 +197,16 @@ async function cardFor(ask, title, why, detail) {
   if (!ask) return false;
   return !!(await ask({ kind: "screen-risky", risky: true, risk: "danger", question: true, title, why, detail: detail || "This can't be taken back, so Soleth asks every time." }));
 }
+// Brings a window forward; waits for it to settle only if it really had to move (nothing is pressed when it's already in front)
+async function focusWin(win) {
+  const r = await deps.act("focus " + win);
+  if (r?.ok && !/already in front/.test(r.note || "")) await sleep(250);
+  return r;
+}
 // Before asking about a button: the pointer goes onto it, so you see exactly which one (its window comes forward)
 async function pointAt(it, win) {
   if (!(it.w > 0 && it.h > 0)) return false;
-  if (win) { await deps.act("focus " + win); await sleep(250); }
+  if (win) await focusWin(win);
   const r = await deps.act("move " + Math.round(it.x + it.w / 2) + " " + Math.round(it.y + it.h / 2));
   return !!r?.ok;
 }
@@ -232,7 +238,7 @@ async function screenDo(asker, a, ask) {
   for (const [i, st] of steps.entries()) {
     if (stopped.has(asker)) { problem = "the user pressed Stop"; break; }
     const what = String(st.do || "").toLowerCase();
-    if (win && (what === "key" || what === "type")) { const r = await deps.act("focus " + win); if (!r?.ok) { problem = "couldn't bring “" + win + "” forward"; break; } await sleep(250); }
+    if (win && (what === "key" || what === "type")) { const r = await focusWin(win); if (!r?.ok) { problem = "couldn't bring “" + win + "” forward"; break; } }
     // (a named window: keys and typing have just brought it forward; presses and fills reach it where it is)
     const f = !win ? await backToApp() : (what === "key" || what === "type") && process.env.GLANCE_HANDS_DRY !== "1" ? await front() : { proc: seen.app || "", title: seen.window || win };
     if (PRIVATE.test((f?.proc || "") + " " + (f?.title || ""))) { problem = (f.proc || "") + " looks like a password manager or a banking page: Soleth doesn't act there"; break; }

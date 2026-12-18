@@ -1,6 +1,6 @@
 {
   "name": "soleth",
-  "version": "2.21.0",
+  "version": "2.21.1",
   "description": "Soleth, a little assistant that lives on your screen, with screenshots and a PDF reader. Local by default.",
   "main": "electron/main.cjs",
   "scripts": {

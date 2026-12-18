@@ -145,6 +145,13 @@ static class GlanceHelper {
   [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+  [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr h);
+  [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool attach);
+  // the window (or one of its own dialogs) is the one in front
+  static bool InFront(IntPtr w) {
+    IntPtr f = GetForegroundWindow(); if (f == w) return true; if (f == IntPtr.Zero) return false;
+    return GetAncestor(f, 3) == w; // GA_ROOTOWNER: a dialog that belongs to it
+  }
   [StructLayout(LayoutKind.Sequential)] struct MOUSEINPUT { public int dx, dy; public uint mouseData, dwFlags, time; public IntPtr dwExtraInfo; }
   [StructLayout(LayoutKind.Sequential)] struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public IntPtr dwExtraInfo; }
   [StructLayout(LayoutKind.Explicit)] struct INPUTU { [FieldOffset(0)] public MOUSEINPUT mi; [FieldOffset(0)] public KEYBDINPUT ki; }
@@ -222,12 +229,23 @@ static class GlanceHelper {
           return true;
         }, IntPtr.Zero);
         if (found == IntPtr.Zero) { Acted(false, "no window with that title"); return; }
-        if (!dry && !uiNoInput) {
-          if (IsIconic(found)) ShowWindow(found, 9);
-          Put(Key(0x12, 0, 0), Key(0x12, 0, 2)); // a key press first, so Windows lets the window come forward
-          SetForegroundWindow(found);
+        if (dry || uiNoInput) { Acted(true, "focus"); return; }
+        if (InFront(found) && !IsIconic(found)) { Acted(true, "focus: already in front"); return; } // nothing pressed
+        if (IsIconic(found)) ShowWindow(found, 9);
+        string via = "direct";
+        if (!SetForegroundWindow(found) || !InFront(found)) {
+          // Windows only lets a program bring a window forward right after a key press. F24 is on no keyboard and
+          // does nothing (Alt, the usual trick, opens the File/Edit/View menu bar in many apps).
+          via = "key"; Put(Key(0x87, 0, 0), Key(0x87, 0, 2)); SetForegroundWindow(found);
+          for (int i = 0; i < 8 && !InFront(found); i++) Thread.Sleep(25);
         }
-        Acted(true, "focus");
+        if (!InFront(found)) { // still not: share the front window's input for a moment, which Windows allows
+          via = "attach"; uint p0; uint them = GetWindowThreadProcessId(GetForegroundWindow(), out p0), me = GetCurrentThreadId();
+          if (them != 0 && them != me && AttachThreadInput(me, them, true)) { BringWindowToTop(found); SetForegroundWindow(found); AttachThreadInput(me, them, false); }
+          for (int i = 0; i < 8 && !InFront(found); i++) Thread.Sleep(25);
+        }
+        if (!InFront(found)) { Acted(false, "Windows didn't let the window come forward"); return; }
+        Acted(true, "focus via " + via);
       } else if (verb == "move") { // move X Y: the pointer onto a spot, nothing pressed (to show which button)
         var a = rest.Split(' '); int x = int.Parse(a[0]), y = int.Parse(a[1]);
         if (!dry && !uiNoInput) SetCursorPos(x, y);
